@@ -81,8 +81,9 @@ test('uploads reject oversized and fake images', async t => {
 test('family public photo requires explicit visibility and an active tag', async t => {
   let privacy = {}, archived = 0, photoReads = 0;
   t.mock.method(pool, 'query', async sql => {
-    if (sql.includes('profile_photos')) { photoReads++; return [[{ image: Buffer.from('photo') }]]; }
-    return [[{ member_id: 1, user_id: 7, archived, account_status: 'active', profile: {}, contacts: [], privacy }]];
+    assert.ok(sql.includes('FROM family_members m'));
+    if (privacy.profile_picture && !archived) photoReads++;
+    return [[{ member_id: 1, user_id: 7, archived, account_status: 'active', profile: {}, contacts: [], privacy, public_photo: Buffer.from('photo') }]];
   });
   const scan = async () => {
     const res = { json(data) { this.data = data; }, set() {} };
@@ -101,10 +102,11 @@ test('family public photo requires explicit visibility and an active tag', async
 test('owner public photo stays private by default and can be shared then hidden', async t => {
   let shared = false, reads = 0;
   t.mock.method(pool, 'query', async sql => {
-    if (sql.includes('FROM qr_tags')) return [[{ qr_id: 1, user_id: 7, status: 'active', account_status: 'active' }]];
-    if (sql.includes('FROM users')) return [[{ user_id: 7, account_status: 'active' }]];
-    if (sql.includes('FROM privacy_settings')) return [shared ? [{ field_name: 'profile_picture', is_public: 1 }] : []];
-    if (sql.includes('FROM profile_photos')) { reads++; return [[{ image: Buffer.from('photo') }]]; }
+    if (sql.includes('FROM qr_tags')) {
+      reads++;
+      return [[{ qr_id: 1, user_id: 7, status: 'active', account_status: 'active',
+        privacy_json: { profile_picture: shared ? 1 : 0 }, public_photo: Buffer.from('photo') }]];
+    }
     return [[]];
   });
   for (const visible of [false, true, false]) {
@@ -113,5 +115,5 @@ test('owner public photo stays private by default and can be shared then hidden'
     await getPublicEmergencyProfile({ params: { token: '123456789012345678901234' } }, res);
     assert.equal(Boolean(res.data.data.profile_picture_url), visible);
   }
-  assert.equal(reads, 1);
+  assert.equal(reads, 3);
 });
