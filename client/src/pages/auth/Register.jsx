@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { ShieldAlert, User, Mail, Lock, ArrowRight, Loader2, CheckCircle2 } from 'lucide-react';
 import { isValidEmail, USER_EMAIL_MAX_LENGTH } from '../../utils/validation';
+import PasswordInput from '../../components/common/PasswordInput';
 
 export default function Register() {
   const { register } = useAuth();
@@ -157,8 +158,8 @@ export default function Register() {
                 </label>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
-                  <input
-                    type="password"
+                  <PasswordInput
+                    autoComplete="new-password"
                     name="password"
                     required
                     value={formData.password}
@@ -175,8 +176,9 @@ export default function Register() {
                 </label>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
-                  <input
-                    type="password"
+                  <PasswordInput
+                    autoComplete="new-password"
+                    visibilityLabel="confirm password"
                     name="confirmPassword"
                     required
                     value={formData.confirmPassword}

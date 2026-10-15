@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { ShieldAlert, Mail, Lock, ArrowRight, Loader2 } from 'lucide-react';
 import { isValidEmail, USER_EMAIL_MAX_LENGTH } from '../../utils/validation';
+import PasswordInput from '../../components/common/PasswordInput';
 
 export default function Login() {
   const { login } = useAuth();
@@ -88,8 +89,8 @@ export default function Login() {
               </div>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
-                <input
-                  type="password"
+                <PasswordInput
+                  autoComplete="current-password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}

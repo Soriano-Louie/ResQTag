@@ -338,10 +338,16 @@ export async function cancelOrder(req, res) {
       });
     }
 
-    await pool.query(
-      'UPDATE tag_orders SET order_status = "cancelled" WHERE order_id = ?',
-      [id]
+    const [result] = await pool.query(
+      'UPDATE tag_orders SET order_status = ? WHERE order_id = ? AND user_id = ? AND order_status = ?',
+      ['cancelled', id, userId, 'pending']
     );
+
+    if (result.affectedRows === 0) {
+      return res.status(409).json({
+        message: 'Order status has changed. Refresh your orders; only pending orders can be cancelled.'
+      });
+    }
 
     return res.json({
       message: `Order #${id} has been cancelled.`,
