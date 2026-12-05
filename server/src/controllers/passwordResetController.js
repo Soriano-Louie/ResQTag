@@ -22,7 +22,11 @@ export async function requestPasswordReset(req, res) {
   try {
     const [users] = await pool.query('SELECT user_id, email, password_hash, account_status FROM users WHERE email = ?', [email]);
     const user = users[0];
-    if (user?.account_status === 'active') {
+    if (!user) {
+      console.info('Password reset skipped: no user found for submitted email.');
+    } else if (user.account_status !== 'active') {
+      console.info(`Password reset skipped: account status is "${user.account_status}".`);
+    } else {
       const code = generateVerificationCode();
       await pool.query(
         `INSERT INTO password_reset_verifications
@@ -38,7 +42,7 @@ export async function requestPasswordReset(req, res) {
       } catch (error) {
         // Do not remove a newer request if a previous delivery finishes late.
         await pool.query('DELETE FROM password_reset_verifications WHERE request_id = ?', [requestId]);
-        console.error('Password reset email delivery failed:', error.message);
+        console.error('Password reset email delivery failed:', error.statusCode || '', error.message, error.body || '');
       }
     }
     // Same response for unknown, inactive and active accounts. Never return the code.
