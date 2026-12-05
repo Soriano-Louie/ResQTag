@@ -33,7 +33,10 @@ import {
   X,
   Check,
   Send,
-  Banknote
+  Banknote,
+  Eye,
+  ZoomIn,
+  ZoomOut
 } from 'lucide-react';
 
 export default function AdminDashboard() {
@@ -75,6 +78,8 @@ export default function AdminDashboard() {
 
   // Payment Verification & Receipt Modal State
   const [viewingReceiptOrder, setViewingReceiptOrder] = useState(null);
+  const [receiptZoomed, setReceiptZoomed] = useState(false);
+  const [brokenReceiptIds, setBrokenReceiptIds] = useState({});
   const [rejectingOrder, setRejectingOrder] = useState(null);
   const [rejectionReasonInput, setRejectionReasonInput] = useState('');
   const [verifyingPaymentId, setVerifyingPaymentId] = useState(null);
@@ -359,37 +364,37 @@ export default function AdminDashboard() {
     switch (status) {
       case 'pending':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-100 text-amber-800 border border-amber-200">
-            <Clock className="w-3 h-3 text-amber-600" /> Pending Review
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase whitespace-nowrap bg-amber-100 text-amber-800 border border-amber-200">
+            <Clock className="w-3 h-3 text-amber-600 shrink-0" /> Pending Review
           </span>
         );
       case 'processing':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-sky-100 text-sky-800 border border-sky-200">
-            <Sparkles className="w-3 h-3 text-sky-600" /> In Production
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase whitespace-nowrap bg-sky-100 text-sky-800 border border-sky-200">
+            <Sparkles className="w-3 h-3 text-sky-600 shrink-0" /> In Production
           </span>
         );
       case 'printed':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-purple-100 text-purple-800 border border-purple-200">
-            <CheckCircle2 className="w-3 h-3 text-purple-600" /> Tag Printed
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase whitespace-nowrap bg-purple-100 text-purple-800 border border-purple-200">
+            <CheckCircle2 className="w-3 h-3 text-purple-600 shrink-0" /> Tag Printed
           </span>
         );
       case 'delivered':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800 border border-emerald-200">
-            <Truck className="w-3 h-3 text-emerald-600" /> Delivered / Emailed
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase whitespace-nowrap bg-emerald-100 text-emerald-800 border border-emerald-200">
+            <Truck className="w-3 h-3 text-emerald-600 shrink-0" /> Delivered / Emailed
           </span>
         );
       case 'cancelled':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-rose-100 text-rose-800 border border-rose-200">
-            <XCircle className="w-3 h-3 text-rose-600" /> Cancelled
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase whitespace-nowrap bg-rose-100 text-rose-800 border border-rose-200">
+            <XCircle className="w-3 h-3 text-rose-600 shrink-0" /> Cancelled
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-slate-100 text-slate-700">
+          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold uppercase whitespace-nowrap bg-slate-100 text-slate-700">
             {status}
           </span>
         );
@@ -402,21 +407,21 @@ export default function AdminDashboard() {
     if (isCod) {
       if (order.payment_status === 'verified') {
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800 border border-emerald-200">
-            <Check className="w-3 h-3 text-emerald-600" /> COD Collected
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase whitespace-nowrap bg-emerald-100 text-emerald-800 border border-emerald-200">
+            <Check className="w-3 h-3 text-emerald-600 shrink-0" /> COD Collected
           </span>
         );
       }
       if (order.payment_status === 'rejected') {
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-rose-100 text-rose-800 border border-rose-200">
-            <AlertTriangle className="w-3 h-3 text-rose-600" /> Rejected
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase whitespace-nowrap bg-rose-100 text-rose-800 border border-rose-200">
+            <AlertTriangle className="w-3 h-3 text-rose-600 shrink-0" /> Rejected
           </span>
         );
       }
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-100 text-amber-800 border border-amber-200">
-          <Banknote className="w-3 h-3 text-amber-600" /> Awaiting COD
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase whitespace-nowrap bg-amber-100 text-amber-800 border border-amber-200">
+          <Banknote className="w-3 h-3 text-amber-600 shrink-0" /> Awaiting COD
         </span>
       );
     }
@@ -424,21 +429,21 @@ export default function AdminDashboard() {
     switch (order.payment_status) {
       case 'verified':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800 border border-emerald-200">
-            <Check className="w-3 h-3 text-emerald-600" /> Verified
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase whitespace-nowrap bg-emerald-100 text-emerald-800 border border-emerald-200">
+            <Check className="w-3 h-3 text-emerald-600 shrink-0" /> Verified
           </span>
         );
       case 'rejected':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-rose-100 text-rose-800 border border-rose-200">
-            <AlertTriangle className="w-3 h-3 text-rose-600" /> Rejected
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase whitespace-nowrap bg-rose-100 text-rose-800 border border-rose-200">
+            <AlertTriangle className="w-3 h-3 text-rose-600 shrink-0" /> Rejected
           </span>
         );
       case 'submitted':
       default:
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-blue-100 text-blue-800 border border-blue-200 animate-pulse">
-            <Clock className="w-3 h-3 text-blue-600" /> Needs Review
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase whitespace-nowrap bg-blue-100 text-blue-800 border border-blue-200">
+            <Clock className="w-3 h-3 text-blue-600 shrink-0" /> Needs Review
           </span>
         );
     }
@@ -514,7 +519,7 @@ export default function AdminDashboard() {
       </div>
 
       {/* Global Statistics Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <div className="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm flex items-center gap-4">
           <div className="p-3.5 rounded-2xl bg-blue-50 text-blue-600 border border-blue-100">
             <Users className="w-6 h-6" />
@@ -799,9 +804,9 @@ export default function AdminDashboard() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs text-slate-600">
-                <thead className="bg-slate-50 border-b border-slate-200 uppercase font-bold text-slate-500 text-[10px]">
+                <thead className="bg-slate-50/90 border-b border-slate-200 uppercase font-bold text-slate-500 text-[10px] tracking-wider">
                   <tr>
-                    <th className="p-4 w-10">
+                    <th className="px-4 py-3.5 w-10">
                       <input
                         type="checkbox"
                         checked={allOnPageSelected}
@@ -817,13 +822,13 @@ export default function AdminDashboard() {
                         aria-label="Select all orders on this page"
                       />
                     </th>
-                    <th className="p-4">Order ID</th>
-                    <th className="p-4">Recipient & Delivery</th>
-                    <th className="p-4">Format & Dimensions</th>
-                    <th className="p-4">GCash Receipt</th>
-                    <th className="p-4">Payment</th>
-                    <th className="p-4">Status</th>
-                    <th className="p-4 text-right">Verification & Actions</th>
+                    <th className="px-3.5 py-3.5 whitespace-nowrap">Order</th>
+                    <th className="px-3.5 py-3.5 whitespace-nowrap">Recipient & Delivery</th>
+                    <th className="px-3.5 py-3.5 whitespace-nowrap">Format & Dimensions</th>
+                    <th className="px-3.5 py-3.5 whitespace-nowrap">GCash Receipt</th>
+                    <th className="px-3.5 py-3.5 whitespace-nowrap">Payment</th>
+                    <th className="px-3.5 py-3.5 whitespace-nowrap">Status</th>
+                    <th className="px-4 py-3.5 text-right whitespace-nowrap">Verification & Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -831,15 +836,16 @@ export default function AdminDashboard() {
                     const receiptUrl = getReceiptUrl(order.gcash_receipt_url);
                     const isDigital = order.delivery_type === 'digital_email';
                     const isCod = order.payment_method === 'cod';
+                    const price = getPhysicalPackagePrice(order);
 
                     return (
                       <tr
                         key={order.order_id}
-                        className={`hover:bg-slate-50/60 transition-colors ${
-                          selectedOrderIds.includes(order.order_id) ? 'bg-rose-50/30' : ''
+                        className={`hover:bg-slate-50/70 transition-colors ${
+                          selectedOrderIds.includes(order.order_id) ? 'bg-rose-50/35' : ''
                         }`}
                       >
-                        <td className="p-4 w-10">
+                        <td className="px-4 py-4 w-10 align-top">
                           <input
                             type="checkbox"
                             aria-label={`Select order ${order.order_id}`}
@@ -855,199 +861,223 @@ export default function AdminDashboard() {
                           />
                         </td>
 
-                        <td className="p-4 font-mono font-bold text-slate-900">
-                          #{order.order_id}
+                        <td className="px-3.5 py-4 align-top whitespace-nowrap">
+                          <span className="font-mono font-extrabold text-slate-900 text-xs block">
+                            #{order.order_id}
+                          </span>
+                          {order.created_at && (
+                            <span className="text-[10px] text-slate-400 font-medium block mt-0.5">
+                              {new Date(order.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                            </span>
+                          )}
                         </td>
 
-                        <td className="p-4 max-w-xs">
-                          <div className="flex items-center gap-1.5">
-                            <span className="font-bold text-slate-900">{order.recipient_name}</span>
-                            <span className={`px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase ${
+                        <td className="px-3.5 py-4 align-top min-w-[215px] max-w-[265px]">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="font-bold text-slate-900 leading-snug">{order.recipient_name}</span>
+                            <span className={`px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase whitespace-nowrap ${
                               isDigital ? 'bg-purple-100 text-purple-800' : 'bg-amber-100 text-amber-800'
                             }`}>
                               {isDigital ? 'Digital' : 'Shipping'}
                             </span>
-                            <span className={`px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase ${
+                            <span className={`px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase whitespace-nowrap ${
                               isCod ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'
                             }`}>
                               {isCod ? 'COD' : 'GCash'}
                             </span>
                           </div>
-                          <span className="text-[11px] text-slate-500 block truncate">
+                          <span className="text-[11px] text-slate-500 block mt-1 leading-relaxed break-words line-clamp-2">
                             {isDigital ? (order.target_email || order.email) : order.shipping_address}
                           </span>
-                          <span className="text-[10px] text-slate-400 block font-mono">
+                          <span className="text-[10px] text-slate-400 block font-mono mt-0.5">
                             {order.contact_number}
                           </span>
                         </td>
 
-                        <td className="p-4">
-                          <span className="font-bold text-slate-800 block text-xs">
+                        <td className="px-3.5 py-4 align-top min-w-[175px] max-w-[225px]">
+                          <span className="font-bold text-slate-800 block text-xs leading-snug">
                             {formatOrderItemLabel(order)}
                           </span>
-                          <span className="text-[11px] text-slate-500 font-mono block">
+                          <span className="text-[11px] text-slate-500 font-mono block mt-0.5">
                             {formatSizeLabel(order)}
                           </span>
-                          {isPhysicalPackageOrder(order) && (
-                            <span className="text-[11px] text-emerald-700 font-bold block">
-                              ₱{getPhysicalPackagePrice(order)}
+                          {price != null && (
+                            <span className="inline-block mt-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[11px] font-extrabold">
+                              ₱{price}
                             </span>
                           )}
                         </td>
 
                         {/* GCash Receipt Column */}
-                        <td className="p-4">
+                        <td className="px-3.5 py-4 align-top whitespace-nowrap">
                           {receiptUrl ? (
                             <button
                               type="button"
-                              onClick={() => setViewingReceiptOrder(order)}
-                              className="flex items-center gap-2 p-1.5 pr-3 bg-blue-50 hover:bg-blue-100/80 border border-blue-200 rounded-xl transition-all text-blue-900 group"
+                              onClick={() => {
+                                setReceiptZoomed(false);
+                                setViewingReceiptOrder(order);
+                              }}
+                              className="inline-flex items-center gap-2.5 p-1.5 pr-3 bg-white hover:bg-blue-50/80 border border-slate-200 hover:border-blue-300 rounded-xl shadow-sm transition-all text-left group min-w-[164px]"
                             >
-                              <img
-                                src={receiptUrl}
-                                alt="Receipt"
-                                className="w-8 h-8 object-cover rounded-lg border border-blue-200 shrink-0"
-                              />
-                              <div className="text-left">
-                                <span className="font-bold text-[11px] block group-hover:underline">
-                                  View Receipt
-                                </span>
-                                {order.gcash_ref_number && (
-                                  <span className="text-[10px] font-mono text-blue-700 block">
-                                    Ref: {order.gcash_ref_number}
-                                  </span>
+                              <div className="relative w-10 h-10 rounded-lg overflow-hidden border border-slate-200 bg-slate-100 shrink-0 flex items-center justify-center">
+                                {!brokenReceiptIds[order.order_id] ? (
+                                  <img
+                                    src={receiptUrl}
+                                    alt={`Receipt for order #${order.order_id}`}
+                                    onError={() => setBrokenReceiptIds(prev => ({ ...prev, [order.order_id]: true }))}
+                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                                  />
+                                ) : (
+                                  <ImageIcon className="w-4 h-4 text-slate-400" />
                                 )}
+                                <span className="absolute inset-0 bg-slate-950/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                  <Eye className="w-4 h-4 text-white" />
+                                </span>
+                              </div>
+                              <div className="min-w-0">
+                                <span className="inline-flex items-center gap-1 font-bold text-xs text-slate-800 group-hover:text-blue-700 whitespace-nowrap">
+                                  View Receipt
+                                  <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-blue-600 shrink-0" />
+                                </span>
+                                <span className="text-[10px] font-mono text-slate-500 block whitespace-nowrap mt-0.5">
+                                  {order.gcash_ref_number ? `Ref: ${order.gcash_ref_number}` : 'Click to inspect'}
+                                </span>
                               </div>
                             </button>
                           ) : isCod ? (
-                            <span className="text-emerald-700 text-[11px] font-bold italic">
-                              No receipt — COD
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50/70 border border-emerald-200/60 text-emerald-700 text-[11px] font-semibold whitespace-nowrap">
+                              <Banknote className="w-3.5 h-3.5 shrink-0" />
+                              COD · No receipt
                             </span>
                           ) : (
-                            <span className="text-slate-400 text-[11px] italic">No receipt image</span>
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-400 text-[11px] font-medium whitespace-nowrap">
+                              <ImageIcon className="w-3.5 h-3.5 shrink-0" />
+                              No receipt
+                            </span>
                           )}
                         </td>
 
                         {/* Payment Status Column */}
-                        <td className="p-4">
+                        <td className="px-3.5 py-4 align-top whitespace-nowrap">
                           {getPaymentBadge(order)}
                         </td>
 
                         {/* Order Status Column */}
-                        <td className="p-4">
+                        <td className="px-3.5 py-4 align-top whitespace-nowrap">
                           {getStatusPill(order.order_status)}
                         </td>
 
                         {/* Actions Column */}
-                        <td className="p-4">
-                          {/* flex-wrap + gap gives real spacing on both axes, so the
-                              buttons stay separated when they stack on small screens
-                              (space-x-1.5 only added horizontal margin). */}
-                          <div className="flex flex-wrap justify-end gap-1.5">
-                          {/* Quick Verify & Send Email Button */}
-                          {order.payment_status === 'submitted' && !isCod && (
-                            <button
-                              onClick={() => handleConfirmPayment(order)}
-                              disabled={verifyingPaymentId === order.order_id}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-[11px] shadow transition-all disabled:opacity-50"
-                              title="Verify payment and instantly dispatch QR kit via Brevo email"
-                            >
-                              {verifyingPaymentId === order.order_id ? (
-                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                              ) : (
-                                <Send className="w-3.5 h-3.5" />
+                        <td className="px-4 py-4 align-top">
+                          <div className="flex flex-col items-end gap-1.5 min-w-[215px]">
+                            <div className="flex items-center justify-end gap-1.5">
+                              {/* Quick Verify & Send Email Button */}
+                              {order.payment_status === 'submitted' && !isCod && (
+                                <button
+                                  onClick={() => handleConfirmPayment(order)}
+                                  disabled={verifyingPaymentId === order.order_id}
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-[11px] shadow-sm transition-all whitespace-nowrap disabled:opacity-50"
+                                  title="Verify payment and instantly dispatch QR kit via Brevo email"
+                                >
+                                  {verifyingPaymentId === order.order_id ? (
+                                    <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                                  ) : (
+                                    <Send className="w-3.5 h-3.5 shrink-0" />
+                                  )}
+                                  Approve & Email
+                                </button>
                               )}
-                              Approve & Email
-                            </button>
-                          )}
 
-                          {/* Approve COD Order — releases the tag to production, cash is settled separately */}
-                          {isCod && order.order_status === 'pending' && (
-                            <button
-                              onClick={() => handleConfirmPayment(order)}
-                              disabled={verifyingPaymentId === order.order_id}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-xl text-[11px] shadow transition-all disabled:opacity-50"
-                              title="Approve this Cash on Delivery order and start production"
-                            >
-                              {verifyingPaymentId === order.order_id ? (
-                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                              ) : (
-                                <Send className="w-3.5 h-3.5" />
+                              {/* Approve COD Order — releases the tag to production, cash is settled separately */}
+                              {isCod && order.order_status === 'pending' && (
+                                <button
+                                  onClick={() => handleConfirmPayment(order)}
+                                  disabled={verifyingPaymentId === order.order_id}
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-xl text-[11px] shadow-sm transition-all whitespace-nowrap disabled:opacity-50"
+                                  title="Approve this Cash on Delivery order and start production"
+                                >
+                                  {verifyingPaymentId === order.order_id ? (
+                                    <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                                  ) : (
+                                    <Send className="w-3.5 h-3.5 shrink-0" />
+                                  )}
+                                  Approve Order
+                                </button>
                               )}
-                              Approve Order
-                            </button>
-                          )}
 
-                          {/* Mark Cash on Delivery as Collected (only once the tag has been printed & dispatched) */}
-                          {isCod && order.payment_status !== 'verified' && order.order_status === 'printed' && (
-                            <button
-                              onClick={() => handleCollectCod(order)}
-                              disabled={collectingCodId === order.order_id}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-[11px] shadow transition-all disabled:opacity-50"
-                              title="Confirm the courier collected the cash payment"
-                            >
-                              {collectingCodId === order.order_id ? (
-                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                              ) : (
-                                <Banknote className="w-3.5 h-3.5" />
+                              {/* Mark Cash on Delivery as Collected (only once the tag has been printed & dispatched) */}
+                              {isCod && order.payment_status !== 'verified' && order.order_status === 'printed' && (
+                                <button
+                                  onClick={() => handleCollectCod(order)}
+                                  disabled={collectingCodId === order.order_id}
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-[11px] shadow-sm transition-all whitespace-nowrap disabled:opacity-50"
+                                  title="Confirm the courier collected the cash payment"
+                                >
+                                  {collectingCodId === order.order_id ? (
+                                    <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                                  ) : (
+                                    <Banknote className="w-3.5 h-3.5 shrink-0" />
+                                  )}
+                                  COD Collected
+                                </button>
                               )}
-                              COD Collected
-                            </button>
-                          )}
 
-                          {/* Pending-order hint: cash is settled at courier handover, not at approval */}
-                          {isCod && order.order_status === 'processing' && order.payment_status !== 'verified' && (
-                            <span
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 border border-amber-200 text-amber-700 font-bold rounded-xl text-[11px]"
-                              title="Cash on Delivery is settled with the courier. Mark the order as Printed once it has been produced and dispatched."
-                            >
-                              <Banknote className="w-3.5 h-3.5" />
-                              Awaiting COD
-                            </span>
-                          )}
+                              {/* Pending-order hint: cash is settled at courier handover, not at approval */}
+                              {isCod && order.order_status === 'processing' && order.payment_status !== 'verified' && (
+                                <span
+                                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-amber-50 border border-amber-200 text-amber-700 font-bold rounded-xl text-[11px] whitespace-nowrap"
+                                  title="Cash on Delivery is settled with the courier. Mark the order as Printed once it has been produced and dispatched."
+                                >
+                                  <Banknote className="w-3.5 h-3.5 shrink-0" />
+                                  Awaiting COD
+                                </span>
+                              )}
 
-                          {/* Quick Reject Button */}
-                          {order.payment_status === 'submitted' && !isCod && (
-                            <button
-                              onClick={() => {
-                                setRejectingOrder(order);
-                                setRejectionReasonInput('');
-                              }}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold rounded-xl text-[11px] transition-colors"
-                              title="Reject payment receipt"
-                            >
-                              <X className="w-3.5 h-3.5" />
-                              Reject
-                            </button>
-                          )}
+                              {/* Quick Reject Button */}
+                              {order.payment_status === 'submitted' && !isCod && (
+                                <button
+                                  onClick={() => {
+                                    setRejectingOrder(order);
+                                    setRejectionReasonInput('');
+                                  }}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold rounded-xl text-[11px] transition-colors whitespace-nowrap"
+                                  title="Reject payment receipt"
+                                >
+                                  <X className="w-3.5 h-3.5 shrink-0" />
+                                  Reject
+                                </button>
+                              )}
+                            </div>
 
-                          {/* Print Tag (For physical manufacturing) */}
-                          <button
-                            onClick={() => setSelectedPrintOrderIds([order.order_id])}
-                            disabled={order.order_status === 'cancelled'}
-                            className={`inline-flex items-center gap-1 px-2.5 py-1.5 font-bold rounded-xl text-[11px] shadow transition-all ${
-                              order.order_status === 'cancelled'
-                                ? 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed opacity-60'
-                                : 'bg-slate-900 hover:bg-slate-800 text-white'
-                            }`}
-                            title="Print physical badge"
-                          >
-                            <Printer className="w-3.5 h-3.5" />
-                            Print
-                          </button>
+                            <div className="flex items-center justify-end gap-1.5">
+                              {/* Print Tag (For physical manufacturing) */}
+                              <button
+                                onClick={() => setSelectedPrintOrderIds([order.order_id])}
+                                disabled={order.order_status === 'cancelled'}
+                                className={`inline-flex items-center gap-1 px-2.5 py-1.5 font-bold rounded-xl text-[11px] shadow-sm transition-all whitespace-nowrap ${
+                                  order.order_status === 'cancelled'
+                                    ? 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed opacity-60'
+                                    : 'bg-slate-900 hover:bg-slate-800 text-white'
+                                }`}
+                                title="Print physical badge"
+                              >
+                                <Printer className="w-3.5 h-3.5 shrink-0" />
+                                Print
+                              </button>
 
-                          {/* Status Transition Quick Select */}
-                          <select
-                            value={order.order_status}
-                            onChange={(e) => handleUpdateOrderStatus(order.order_id, e.target.value)}
-                            className="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-300/70 rounded-xl text-[11px] font-bold text-slate-800 focus:outline-none cursor-pointer"
-                          >
-                            <option value="pending">Pending</option>
-                            <option value="processing">In Production</option>
-                            <option value="printed">Printed</option>
-                            <option value="delivered">Delivered / Emailed</option>
-                            <option value="cancelled">Cancelled</option>
-                          </select>
+                              {/* Status Transition Quick Select */}
+                              <select
+                                value={order.order_status}
+                                onChange={(e) => handleUpdateOrderStatus(order.order_id, e.target.value)}
+                                className="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-300/70 rounded-xl text-[11px] font-bold text-slate-800 focus:outline-none cursor-pointer"
+                              >
+                                <option value="pending">Pending</option>
+                                <option value="processing">In Production</option>
+                                <option value="printed">Printed</option>
+                                <option value="delivered">Delivered / Emailed</option>
+                                <option value="cancelled">Cancelled</option>
+                              </select>
+                            </div>
                           </div>
                         </td>
                       </tr>
@@ -1351,32 +1381,53 @@ export default function AdminDashboard() {
             </div>
 
             {/* Receipt Summary Info */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 bg-slate-50 p-3 rounded-2xl text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 border border-slate-200/70 p-3.5 rounded-2xl text-xs">
               <div>
                 <span className="text-[10px] text-slate-400 font-bold uppercase block">GCash Ref #</span>
-                <span className="font-mono font-bold text-slate-900">
+                <span className="font-mono font-bold text-slate-900 mt-0.5 block">
                   {viewingReceiptOrder.gcash_ref_number || 'Not specified'}
                 </span>
               </div>
               <div>
                 <span className="text-[10px] text-slate-400 font-bold uppercase block">Format & Size</span>
-                <span className="font-bold text-slate-900">
+                <span className="font-bold text-slate-900 mt-0.5 block">
                   {formatOrderItemLabel(viewingReceiptOrder)} ({formatSizeLabel(viewingReceiptOrder)})
                 </span>
               </div>
               <div>
+                <span className="text-[10px] text-slate-400 font-bold uppercase block">Amount / Phone</span>
+                <span className="font-bold text-slate-900 mt-0.5 block">
+                  {getPhysicalPackagePrice(viewingReceiptOrder) != null ? `₱${getPhysicalPackagePrice(viewingReceiptOrder)} · ` : ''}
+                  <span className="font-mono font-medium text-slate-600">{viewingReceiptOrder.contact_number}</span>
+                </span>
+              </div>
+              <div>
                 <span className="text-[10px] text-slate-400 font-bold uppercase block">Payment Status</span>
-                {getPaymentBadge(viewingReceiptOrder)}
+                <div className="mt-1">{getPaymentBadge(viewingReceiptOrder)}</div>
               </div>
             </div>
 
             {/* Image Preview */}
-            <div className="bg-slate-900 rounded-2xl p-2 flex items-center justify-center max-h-[480px] overflow-hidden">
-              <img
-                src={getReceiptUrl(viewingReceiptOrder.gcash_receipt_url)}
-                alt="GCash Payment Receipt"
-                className="max-h-[460px] w-auto object-contain rounded-xl shadow"
-              />
+            <div className="relative bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setReceiptZoomed(z => !z)}
+                className="absolute top-3 right-3 z-10 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-white text-[11px] font-semibold border border-slate-600/60 shadow-sm backdrop-blur"
+                title={receiptZoomed ? 'Fit image to modal' : 'Zoom in to inspect details'}
+              >
+                {receiptZoomed ? <ZoomOut className="w-3.5 h-3.5" /> : <ZoomIn className="w-3.5 h-3.5" />}
+                {receiptZoomed ? 'Fit' : 'Zoom'}
+              </button>
+              <div className="p-3 max-h-[480px] overflow-auto flex items-center justify-center">
+                <img
+                  src={getReceiptUrl(viewingReceiptOrder.gcash_receipt_url)}
+                  alt="GCash Payment Receipt"
+                  onClick={() => setReceiptZoomed(z => !z)}
+                  className={`rounded-xl shadow transition-transform duration-200 ${
+                    receiptZoomed ? 'max-h-none w-[140%] max-w-none cursor-zoom-out' : 'max-h-[440px] w-auto object-contain cursor-zoom-in'
+                  }`}
+                />
+              </div>
             </div>
 
             {/* Modal Actions */}
