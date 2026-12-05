@@ -3,10 +3,39 @@ import { config } from './env.js';
 
 let pool;
 
+function resolveUriSslConfig(databaseUrl) {
+  let hasSslParam = false;
+  let hostname = '';
+  try {
+    const parsed = new URL(databaseUrl);
+    hasSslParam = parsed.searchParams.has('ssl');
+    hostname = parsed.hostname.toLowerCase();
+  } catch {
+    // Fall back to substring checks if the URI is non-standard
+  }
+
+  // Let mysql2 use the URI's ?ssl={...} JSON option when explicitly provided.
+  if (hasSslParam) {
+    return undefined;
+  }
+
+  // TiDB Cloud Serverless requires TLS 1.2+ and trusts Node's built-in root CAs.
+  if (hostname.endsWith('.tidbcloud.com') || databaseUrl.includes('tidbcloud.com')) {
+    return { minVersion: 'TLSv1.2', rejectUnauthorized: true };
+  }
+
+  const isSslNeeded =
+    databaseUrl.includes('ssl-mode=REQUIRED') ||
+    databaseUrl.includes('aivencloud.com') ||
+    Boolean(config.db.ssl);
+
+  return isSslNeeded ? { rejectUnauthorized: false } : undefined;
+}
+
 if (config.databaseUrl) {
-  // Parsing URI string (e.g. Aiven / Cloud MySQL URI)
-  const isSslNeeded = config.databaseUrl.includes('ssl-mode=REQUIRED') || config.databaseUrl.includes('aivencloud.com') || process.env.DB_SSL === 'true';
-  
+  // Parsing URI string (e.g. Aiven / TiDB Cloud / Cloud MySQL URI)
+  const sslConfig = resolveUriSslConfig(config.databaseUrl);
+
   pool = mysql.createPool({
     uri: config.databaseUrl,
     waitForConnections: true,
@@ -14,7 +43,7 @@ if (config.databaseUrl) {
     queueLimit: 0,
     enableKeepAlive: true,
     keepAliveInitialDelay: 0,
-    ssl: isSslNeeded ? { rejectUnauthorized: false } : undefined
+    ssl: sslConfig
   });
 } else {
   // Discrete connection parameters (Local / standard VPS)
